@@ -8,7 +8,9 @@
     "test:watch": "vitest",
     "build": "vite build",
     "dev": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "check": "npm run check:contrast && npm test && npm run build"
   },
   "keywords": [],
   "author": "",

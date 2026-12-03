@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>
+    <a class="skip-link" href="#board-wrap">Skip to board</a>
     <main id="app">
       <header>
         <h1>EchoTiles</h1>
@@ -24,6 +25,7 @@
           <span id="hud-progress-text">0%</span>
         </div>
       </section>
+      <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
       <section id="board-wrap">
         <div id="board" role="grid" aria-label="EchoTiles board"></div>
       </section>
@@ -33,9 +35,9 @@
         <button id="btn-next" type="button" hidden>Next level</button>
         <p id="hint">Click a tile, then click another (or swipe) to send an echo — arrow keys / WASD move the cursor, Enter selects, arrows send the echo.</p>
       </footer>
-      <div id="win-overlay" hidden>
+      <div id="win-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="win-title">
         <div class="win-card">
-          <h2>Path revealed!</h2>
+          <h2 id="win-title">Path revealed!</h2>
           <p id="win-stats"></p>
           <button id="btn-win-next" type="button">Next level</button>
         </div>

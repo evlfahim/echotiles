@@ -18,6 +18,8 @@ const winOverlay = document.getElementById('win-overlay') as HTMLDivElement;
 const winStats = document.getElementById('win-stats') as HTMLParagraphElement;
 const btnWinNext = document.getElementById('btn-win-next') as HTMLButtonElement;
 const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
+const srStatus = document.getElementById('sr-status') as HTMLDivElement;
+function announce(msg: string): void { srStatus.textContent = ''; requestAnimationFrame(() => { srStatus.textContent = msg; }); }
 
 const audio = new EchoAudio();
 const mutedKey = 'echotiles-muted';
@@ -134,6 +136,7 @@ function render(focusCursor = false): void {
 
   const won = isGameWon(state);
   if (won && !wasWon) {
+    announce(`Level ${state.level} complete. Score ${state.score}.`);
     audio.playWin();
     stopTimer();
     elapsedMs = performance.now() - startTime;
@@ -161,6 +164,7 @@ function sendEchoFrom(origin: Vec2, dir: Vec2): void {
   state = sendEcho(state, origin, dir);
   selected = null;
   if (state.lastEcho) {
+    announce(`Echo sent. ${state.lastEcho.revealedCount} tiles revealed, ${state.lastEcho.newPathCount} new path tiles.`);
     audio.playEcho({
       pitch: originTile ? originTile.pitch : 440,
       revealedCount: state.lastEcho.revealedCount,
