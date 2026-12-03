@@ -44,6 +44,7 @@ let wasWon = false;
 let startTime = performance.now();
 let elapsedMs = 0;
 let timerId: number | null = null;
+let timerStarted = false;
 
 const bestKey = 'echotiles-best';
 function loadBest(): BestRecord {
@@ -60,6 +61,8 @@ function saveBest(): void {
 }
 
 function startTimer(): void {
+  if (timerStarted) return;
+  timerStarted = true;
   stopTimer();
   startTime = performance.now();
   elapsedMs = 0;
@@ -69,6 +72,13 @@ function startTimer(): void {
       hudTime.textContent = formatTime(elapsedMs);
     }
   }, 100);
+}
+function resetTimer(): void {
+  stopTimer();
+  timerStarted = false;
+  startTime = performance.now();
+  elapsedMs = 0;
+  hudTime.textContent = formatTime(0);
 }
 function stopTimer(): void {
   if (timerId !== null) { clearInterval(timerId); timerId = null; }
@@ -180,19 +190,18 @@ function onTileClick(pos: Vec2): void {
   if (!selected) {
     selected = pos;
     startTimer();
-render();
+    render();
     return;
   }
   if (selected.x === pos.x && selected.y === pos.y) {
     selected = null;
-    startTimer();
-render();
+    render();
     return;
   }
   const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
   sendEchoFrom(selected, dir);
   startTimer();
-render();
+  render();
 }
 
 function handleKey(e: KeyboardEvent): void {
@@ -209,6 +218,7 @@ function handleKey(e: KeyboardEvent): void {
   };
   if (dirMap[key]) {
     e.preventDefault();
+    startTimer();
     const dir = dirMap[key];
     if (selected) {
       sendEchoFrom(selected, dir);
@@ -222,6 +232,7 @@ function handleKey(e: KeyboardEvent): void {
   }
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
+    startTimer();
     if (!selected) {
       selected = { ...cursor };
     } else if (selected.x === cursor.x && selected.y === cursor.y) {
@@ -261,7 +272,7 @@ board.addEventListener('touchend', (e) => {
     : { x: 0, y: Math.sign(dy) };
   sendEchoFrom(selected, dir);
   startTimer();
-render();
+  render();
 }, { passive: true });
 
 btnReset.addEventListener('click', () => {
@@ -269,9 +280,8 @@ btnReset.addEventListener('click', () => {
   selected = null;
   cursor = { ...state.grid.start };
   wasWon = false;
-  startTimer();
-  startTimer();
-render();
+  resetTimer();
+  render();
 });
 
 function nextLevel(): void {
@@ -279,12 +289,11 @@ function nextLevel(): void {
   selected = null;
   cursor = { ...state.grid.start };
   wasWon = false;
-  startTimer();
-  startTimer();
-render();
+  resetTimer();
+  render();
 }
 btnNext.addEventListener('click', nextLevel);
 btnWinNext.addEventListener('click', nextLevel);
 
-startTimer();
+resetTimer();
 render();
