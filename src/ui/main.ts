@@ -221,8 +221,9 @@ function handleKey(e: KeyboardEvent): void {
     startTimer();
     const dir = dirMap[key];
     if (selected) {
-      sendEchoFrom(selected, dir);
-      cursor = clampCursor({ x: selected.x + dir.x, y: selected.y + dir.y });
+      const origin = { ...selected };
+      sendEchoFrom(origin, dir);
+      cursor = clampCursor({ x: origin.x + dir.x, y: origin.y + dir.y });
       render(true);
     } else {
       cursor = clampCursor({ x: cursor.x + dir.x, y: cursor.y + dir.y });

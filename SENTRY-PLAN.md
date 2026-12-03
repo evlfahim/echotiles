@@ -40,5 +40,5 @@ Keep src/core pure and dependency-free; expose it as an npm package with match/e
 - [x] 12. Write README.md with how to run, test, build, and wrap src/core as a plugin; run npm test && npm run build
 - [x] 13. Fix startTimer so it only starts on first move/level start, not on every tile click, and record best time from the true level elapsed time.
 - [x] 14. Build src/core to dist (tsc) and point package.json main/types/exports at the compiled output.
-- [ ] 15. Replace the placeholder smoke test with real UI/DOM tests for main.ts and audio.ts (or at least meaningful render/input assertions).
+- [x] 15. Replace the placeholder smoke test with real UI/DOM tests for main.ts and audio.ts (or at least meaningful render/input assertions).
 - [ ] 16. Remove duplicate startTimer calls and guard sendEcho-after-win announcements/audio in swipe and keyboard paths.
