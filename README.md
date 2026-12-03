@@ -70,14 +70,14 @@ import {
   matchScore, isMatch, findMatches, isWin, winProgress,
   recordResult, formatTime, emptyBest,
   type GameState, type Grid, type Vec2,
-} from './src/core/index';
+} from 'echotiles';
 
 let state = createGame(1);
 state = sendEcho(state, { x: 0, y: 0 }, { x: 1, y: 0 });
 console.log(progress(state), isGameWon(state), state.score);
 ```
 
-For a packaged plugin, point an npm package's `main`/`exports` at `src/core/index.ts` (or compile it with `tsc`) and depend on it — the engine has no side effects, so it is safe to run in service workers, workers, or Node.
+For a packaged plugin, `npm run build:core` compiles `src/core` to `dist-core/` (JS + `.d.ts`) and `package.json` `main`/`types`/`exports` point at the compiled output, so consumers can `import { createGame, ... } from 'echotiles'` in plain Node, a browser extension, or a game shell without a TS loader. The engine has no side effects, so it is safe to run in service workers, workers, or Node.
 
 ## Design notes
 

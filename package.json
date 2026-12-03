@@ -2,15 +2,17 @@
   "name": "echotiles",
   "version": "1.0.0",
   "description": "EchoTiles: browser tile-matching game where echoes reveal hidden paths",
-  "main": "src/core/index.ts",
+  "main": "./dist-core/index.js",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "vite build",
+    "build": "npm run build:core && vite build",
     "dev": "vite",
     "preview": "vite preview",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "check": "npm run check:contrast && npm test && npm run build"
+    "check": "npm run check:contrast && npm test && npm run build",
+    "build:core": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build:core"
   },
   "keywords": [],
   "author": "",
@@ -21,9 +23,19 @@
     "vitest": "^5.1.2"
   },
   "type": "module",
-  "types": "src/core/index.ts",
+  "types": "./dist-core/index.d.ts",
   "exports": {
-    ".": "./src/core/index.ts",
-    "./core": "./src/core/index.ts"
-  }
+    ".": {
+      "types": "./dist-core/index.d.ts",
+      "import": "./dist-core/index.js"
+    },
+    "./core": {
+      "types": "./dist-core/index.d.ts",
+      "import": "./dist-core/index.js"
+    }
+  },
+  "files": [
+    "dist-core",
+    "src/core"
+  ]
 }

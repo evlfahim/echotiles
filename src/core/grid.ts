@@ -1,5 +1,5 @@
 // Seeded grid and path generation. Pure, deterministic.
-import type { Grid, Tile, TileShape, Vec2 } from './types';
+import type { Grid, Tile, TileShape, Vec2 } from './types.js';
 
 /** mulberry32: tiny deterministic PRNG */
 export function createRng(seed: number): () => number {

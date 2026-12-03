@@ -1,6 +1,6 @@
 // Tile matching: compare tiles by pitch, color (hue), and shape. Pure.
-import type { Grid, Tile, Vec2 } from './types';
-import { tileAt } from './grid';
+import type { Grid, Tile, Vec2 } from './types.js';
+import { tileAt } from './grid.js';
 
 export interface MatchWeights {
   shape: number;

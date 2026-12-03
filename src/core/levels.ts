@@ -1,6 +1,6 @@
 // Level generation and difficulty scaling. Pure, deterministic.
-import type { Grid } from './types';
-import { generateGrid } from './grid';
+import type { Grid } from './types.js';
+import { generateGrid } from './grid.js';
 
 export interface LevelConfig {
   level: number;

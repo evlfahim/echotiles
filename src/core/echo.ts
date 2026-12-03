@@ -1,6 +1,6 @@
 // Echo propagation: sound waves reveal hidden path tiles. Pure, deterministic.
-import type { EchoResult, Grid, Vec2 } from './types';
-import { tileAt } from './grid';
+import type { EchoResult, Grid, Vec2 } from './types.js';
+import { tileAt } from './grid.js';
 
 export interface EchoOptions {
   /** Maximum tiles to reveal along the direction */

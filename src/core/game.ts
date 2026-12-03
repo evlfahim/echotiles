@@ -1,9 +1,9 @@
 // Pure game state machine for EchoTiles. No DOM/audio dependencies.
-import type { Grid, Vec2 } from './types';
-import { generateLevel, type LevelConfig } from './levels';
-import { echo, pathReveals } from './echo';
-import { isWin, winProgress } from './match';
-import { tileAt } from './grid';
+import type { Grid, Vec2 } from './types.js';
+import { generateLevel, type LevelConfig } from './levels.js';
+import { echo, pathReveals } from './echo.js';
+import { isWin, winProgress } from './match.js';
+import { tileAt } from './grid.js';
 
 export type GameStatus = 'playing' | 'won';
 
