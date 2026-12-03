@@ -3,3 +3,4 @@
 - 2026-12-03 23:50 Step 3 done: src/core/echo.ts — echo() propagation with decay/threshold/maxDistance, normalizeDirection, echoRadius (Chebyshev), pathReveals filter. test/echo.test.ts (6 tests). npm test passes (13 tests).
 - 2026-12-03 23:48 Step 3 done: Implemented src/core/echo.ts: echo() with decay/threshold/maxDistance propagation, normalizeDirection, echoRadius (Chebyshev distance), pathReveals filter. 6 new tests; npm test passes (13 total).
 - 2026-12-03 23:52 Step 4 done: src/core/match.ts — hueDistance, matchScore (shape/hue/pitch weighted), isMatch, findMatches, isWin, winProgress. test/match.test.ts (5 tests). npm test passes (18 tests).
+- 2026-12-03 23:49 Step 4 done: Implemented src/core/match.ts (hueDistance, weighted matchScore, isMatch, findMatches, isWin, winProgress) with 5 tests; npm test passes (18 tests).

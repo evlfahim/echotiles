@@ -30,7 +30,7 @@ Keep src/core pure and dependency-free; expose it as an npm package with match/e
 - [x] 2. Create src/core/types.ts and src/core/grid.ts for seeded grids and paths; run npm test
 - [x] 3. Implement src/core/echo.ts for echo propagation and reveal rules; run npm test
 - [x] 4. Implement src/core/match.ts for tile matching and win detection; run npm test
-- [ ] 5. Implement src/core/levels.ts for level generation and difficulty scaling; run npm test
+- [x] 5. Implement src/core/levels.ts for level generation and difficulty scaling; run npm test
 - [ ] 6. Implement src/core/game.ts as a pure state machine; run npm test
 - [ ] 7. Add src/ui/main.ts and index.html to render the grid; run npm run build
 - [ ] 8. Add WebAudio echo playback with mute and reduced-motion support; run npm run build
