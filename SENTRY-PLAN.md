@@ -37,4 +37,4 @@ Keep src/core pure and dependency-free; expose it as an npm package with match/e
 - [x] 9. Add keyboard, pointer, and touch input handling; run npm run build
 - [x] 10. Add score, streaks, and localStorage best times; run npm test
 - [x] 11. Add responsive layout, contrast, and accessibility checks; run npm run build
-- [ ] 12. Write README.md with how to run, test, build, and wrap src/core as a plugin; run npm test && npm run build
+- [x] 12. Write README.md with how to run, test, build, and wrap src/core as a plugin; run npm test && npm run build

@@ -2,7 +2,7 @@
   "name": "echotiles",
   "version": "1.0.0",
   "description": "EchoTiles: browser tile-matching game where echoes reveal hidden paths",
-  "main": "index.js",
+  "main": "src/core/index.ts",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
@@ -20,5 +20,10 @@
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
   },
-  "type": "module"
+  "type": "module",
+  "types": "src/core/index.ts",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./core": "./src/core/index.ts"
+  }
 }
