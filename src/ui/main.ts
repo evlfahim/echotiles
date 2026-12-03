@@ -1,0 +1,108 @@
+// EchoTiles UI: renders the grid and wires pointer input.
+import { createGame, sendEcho, resetGame, progress, isGameWon, type GameState } from '../core/game';
+import { tileAt } from '../core/grid';
+import type { Vec2 } from '../core/types';
+
+const board = document.getElementById('board') as HTMLDivElement;
+const hudLevel = document.getElementById('hud-level') as HTMLSpanElement;
+const hudEchoes = document.getElementById('hud-echoes') as HTMLSpanElement;
+const hudStreak = document.getElementById('hud-streak') as HTMLSpanElement;
+const hudProgressBar = document.getElementById('hud-progress-bar') as HTMLDivElement;
+const hudProgressText = document.getElementById('hud-progress-text') as HTMLSpanElement;
+const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
+const btnNext = document.getElementById('btn-next') as HTMLButtonElement;
+const winOverlay = document.getElementById('win-overlay') as HTMLDivElement;
+const winStats = document.getElementById('win-stats') as HTMLParagraphElement;
+const btnWinNext = document.getElementById('btn-win-next') as HTMLButtonElement;
+
+let state: GameState = createGame(1);
+let selected: Vec2 | null = null;
+
+function shapeSvg(shape: string): string {
+  switch (shape) {
+    case 'circle': return '<svg class="shape-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg>';
+    case 'square': return '<svg class="shape-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor"/></svg>';
+    case 'triangle': return '<svg class="shape-icon" viewBox="0 0 24 24"><path d="M12 3 L22 21 L2 21 Z" fill="currentColor"/></svg>';
+    case 'diamond': return '<svg class="shape-icon" viewBox="0 0 24 24"><path d="M12 2 L22 12 L12 22 L2 12 Z" fill="currentColor"/></svg>';
+    default: return '';
+  }
+}
+
+function render(): void {
+  const { grid } = state;
+  board.style.gridTemplateColumns = `repeat(${grid.width}, minmax(0, 1fr))`;
+  board.innerHTML = '';
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      const tile = grid.tiles[y][x];
+      const key = `${x},${y}`;
+      const revealed = state.revealed.has(key);
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'tile';
+      el.setAttribute('role', 'gridcell');
+      el.setAttribute('aria-label', `Tile at ${x},${y}${revealed ? `: ${tile.shape}, hue ${tile.hue}, pitch ${tile.pitch}Hz` : ' (hidden)'}`);
+      el.style.background = revealed
+        ? `hsl(${tile.hue} 70% 55%)`
+        : '#2a3348';
+      el.style.color = revealed ? 'rgba(0,0,0,0.6)' : 'transparent';
+      if (!revealed) el.classList.add('hidden');
+      else el.classList.add('revealed');
+      if (revealed && (tile.type === 'path' || tile.type === 'start' || tile.type === 'end')) el.classList.add('path-revealed');
+      if (tile.type === 'start') el.classList.add('start');
+      if (tile.type === 'end') el.classList.add('end');
+      if (selected && selected.x === x && selected.y === y) el.classList.add('selected');
+      el.innerHTML = revealed ? shapeSvg(tile.shape) : '';
+      el.addEventListener('click', () => onTileClick({ x, y }));
+      board.appendChild(el);
+    }
+  }
+
+  hudLevel.textContent = String(state.level);
+  hudEchoes.textContent = String(state.echoesSent);
+  hudStreak.textContent = String(state.streak);
+  const p = progress(state);
+  hudProgressBar.style.width = `${Math.round(p * 100)}%`;
+  hudProgressText.textContent = `${Math.round(p * 100)}%`;
+
+  const won = isGameWon(state);
+  winOverlay.hidden = !won;
+  btnNext.hidden = !won;
+  if (won) {
+    winStats.textContent = `Level ${state.level} cleared in ${state.echoesSent} echoes · best streak ${state.bestStreak}`;
+  }
+}
+
+function onTileClick(pos: Vec2): void {
+  if (isGameWon(state)) return;
+  if (!selected) {
+    selected = pos;
+    render();
+    return;
+  }
+  if (selected.x === pos.x && selected.y === pos.y) {
+    selected = null;
+    render();
+    return;
+  }
+  const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
+  state = sendEcho(state, selected, dir);
+  selected = null;
+  render();
+}
+
+btnReset.addEventListener('click', () => {
+  state = resetGame(state);
+  selected = null;
+  render();
+});
+
+function nextLevel(): void {
+  state = createGame(state.level + 1);
+  selected = null;
+  render();
+}
+btnNext.addEventListener('click', nextLevel);
+btnWinNext.addEventListener('click', nextLevel);
+
+render();
