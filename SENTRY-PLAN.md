@@ -26,7 +26,7 @@ Plain web app: TypeScript + Vite + Vitest, no paid services; core logic in src/c
 Keep src/core pure and dependency-free; expose it as an npm package with match/echo/step/reset APIs so a browser extension, game shell, or workshop tool can wrap the same engine without the UI
 
 ## Steps
-- [ ] 1. Set up project: npm init -y && npm i -D typescript vite vitest && add test/build scripts; run npm test
+- [x] 1. Set up project: npm init -y && npm i -D typescript vite vitest && add test/build scripts; run npm test
 - [ ] 2. Create src/core/types.ts and src/core/grid.ts for seeded grids and paths; run npm test
 - [ ] 3. Implement src/core/echo.ts for echo propagation and reveal rules; run npm test
 - [ ] 4. Implement src/core/match.ts for tile matching and win detection; run npm test
