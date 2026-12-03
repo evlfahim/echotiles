@@ -4,3 +4,5 @@
 - 2026-12-03 23:48 Step 3 done: Implemented src/core/echo.ts: echo() with decay/threshold/maxDistance propagation, normalizeDirection, echoRadius (Chebyshev distance), pathReveals filter. 6 new tests; npm test passes (13 total).
 - 2026-12-03 23:52 Step 4 done: src/core/match.ts — hueDistance, matchScore (shape/hue/pitch weighted), isMatch, findMatches, isWin, winProgress. test/match.test.ts (5 tests). npm test passes (18 tests).
 - 2026-12-03 23:49 Step 4 done: Implemented src/core/match.ts (hueDistance, weighted matchScore, isMatch, findMatches, isWin, winProgress) with 5 tests; npm test passes (18 tests).
+- 2026-12-03 23:49 Step 5 done: Implemented src/core/levels.ts: deterministic levelSeed (hash), levelConfig (difficulty scaling: grid grows, decay/threshold/matchThreshold rise, maxDistance shrinks, all clamped), generateLevel (config + grid), levelPathLength. Added test/levels.test.ts (7 tests). npm test passes (25 tests).
+- 2026-12-03 23:55 Step 6 done: src/core/game.ts — pure immutable state machine (createGame, sendEcho, resetGame, progress, isGameWon). 8 tests; npm test passes (33 total).
