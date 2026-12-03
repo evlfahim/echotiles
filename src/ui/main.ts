@@ -1,6 +1,5 @@
-// EchoTiles UI: renders the grid and wires pointer input.
+// EchoTiles UI: renders the grid and wires pointer, keyboard, and touch input.
 import { createGame, sendEcho, resetGame, progress, isGameWon, type GameState } from '../core/game';
-import { tileAt } from '../core/grid';
 import type { Vec2 } from '../core/types';
 import { EchoAudio, prefersReducedMotion } from './audio';
 
@@ -35,6 +34,7 @@ btnMute.addEventListener('click', () => {
 
 let state: GameState = createGame(1);
 let selected: Vec2 | null = null;
+let cursor: Vec2 = { ...state.grid.start };
 let wasWon = false;
 
 function shapeSvg(shape: string): string {
@@ -47,7 +47,14 @@ function shapeSvg(shape: string): string {
   }
 }
 
-function render(): void {
+function clampCursor(p: Vec2): Vec2 {
+  return {
+    x: Math.max(0, Math.min(state.grid.width - 1, p.x)),
+    y: Math.max(0, Math.min(state.grid.height - 1, p.y)),
+  };
+}
+
+function render(focusCursor = false): void {
   const { grid } = state;
   board.style.gridTemplateColumns = `repeat(${grid.width}, minmax(0, 1fr))`;
   board.innerHTML = '';
@@ -71,6 +78,7 @@ function render(): void {
       if (tile.type === 'start') el.classList.add('start');
       if (tile.type === 'end') el.classList.add('end');
       if (selected && selected.x === x && selected.y === y) el.classList.add('selected');
+      if (cursor.x === x && cursor.y === y) el.classList.add('cursor');
       el.innerHTML = revealed ? shapeSvg(tile.shape) : '';
       el.addEventListener('click', () => onTileClick({ x, y }));
       board.appendChild(el);
@@ -92,10 +100,31 @@ function render(): void {
   if (won) {
     winStats.textContent = `Level ${state.level} cleared in ${state.echoesSent} echoes · best streak ${state.bestStreak}`;
   }
+
+  if (focusCursor) {
+    const idx = cursor.y * grid.width + cursor.x;
+    const el = board.children[idx] as HTMLButtonElement | undefined;
+    el?.focus();
+  }
+}
+
+function sendEchoFrom(origin: Vec2, dir: Vec2): void {
+  const originTile = state.grid.tiles[origin.y]?.[origin.x];
+  state = sendEcho(state, origin, dir);
+  selected = null;
+  if (state.lastEcho) {
+    audio.playEcho({
+      pitch: originTile ? originTile.pitch : 440,
+      revealedCount: state.lastEcho.revealedCount,
+      newPathCount: state.lastEcho.newPathCount,
+      reducedMotion: prefersReducedMotion(),
+    });
+  }
 }
 
 function onTileClick(pos: Vec2): void {
   if (isGameWon(state)) return;
+  cursor = { ...pos };
   if (!selected) {
     selected = pos;
     render();
@@ -107,23 +136,82 @@ function onTileClick(pos: Vec2): void {
     return;
   }
   const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
-  const originTile = state.grid.tiles[selected.y][selected.x];
-  state = sendEcho(state, selected, dir);
-  selected = null;
-  if (state.lastEcho) {
-    audio.playEcho({
-      pitch: originTile ? originTile.pitch : 440,
-      revealedCount: state.lastEcho.revealedCount,
-      newPathCount: state.lastEcho.newPathCount,
-      reducedMotion: prefersReducedMotion(),
-    });
-  }
+  sendEchoFrom(selected, dir);
   render();
 }
+
+function handleKey(e: KeyboardEvent): void {
+  if (isGameWon(state)) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLevel(); }
+    return;
+  }
+  const key = e.key.toLowerCase();
+  const dirMap: Record<string, Vec2> = {
+    arrowup: { x: 0, y: -1 }, w: { x: 0, y: -1 },
+    arrowdown: { x: 0, y: 1 }, s: { x: 0, y: 1 },
+    arrowleft: { x: -1, y: 0 }, a: { x: -1, y: 0 },
+    arrowright: { x: 1, y: 0 }, d: { x: 1, y: 0 },
+  };
+  if (dirMap[key]) {
+    e.preventDefault();
+    const dir = dirMap[key];
+    if (selected) {
+      sendEchoFrom(selected, dir);
+      cursor = clampCursor({ x: selected.x + dir.x, y: selected.y + dir.y });
+      render(true);
+    } else {
+      cursor = clampCursor({ x: cursor.x + dir.x, y: cursor.y + dir.y });
+      render(true);
+    }
+    return;
+  }
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    if (!selected) {
+      selected = { ...cursor };
+    } else if (selected.x === cursor.x && selected.y === cursor.y) {
+      selected = null;
+    } else {
+      const dir = { x: cursor.x - selected.x, y: cursor.y - selected.y };
+      sendEchoFrom(selected, dir);
+    }
+    render(true);
+    return;
+  }
+  if (e.key === 'Escape') {
+    selected = null;
+    render(true);
+  }
+}
+
+document.addEventListener('keydown', handleKey);
+
+// Touch: swipe on the board sends an echo from the selected tile.
+let touchStart: { x: number; y: number } | null = null;
+board.addEventListener('touchstart', (e) => {
+  const t = e.changedTouches[0];
+  touchStart = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+board.addEventListener('touchend', (e) => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x;
+  const dy = t.clientY - touchStart.y;
+  touchStart = null;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 24) return; // treat as tap (click handler deals with it)
+  if (isGameWon(state) || !selected) return;
+  const dir = Math.abs(dx) > Math.abs(dy)
+    ? { x: Math.sign(dx), y: 0 }
+    : { x: 0, y: Math.sign(dy) };
+  sendEchoFrom(selected, dir);
+  render();
+}, { passive: true });
 
 btnReset.addEventListener('click', () => {
   state = resetGame(state);
   selected = null;
+  cursor = { ...state.grid.start };
   wasWon = false;
   render();
 });
@@ -131,6 +219,7 @@ btnReset.addEventListener('click', () => {
 function nextLevel(): void {
   state = createGame(state.level + 1);
   selected = null;
+  cursor = { ...state.grid.start };
   wasWon = false;
   render();
 }
