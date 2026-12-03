@@ -171,7 +171,9 @@ function render(focusCursor = false): void {
 
 function sendEchoFrom(origin: Vec2, dir: Vec2): void {
   const originTile = state.grid.tiles[origin.y]?.[origin.x];
+  const prev = state;
   state = sendEcho(state, origin, dir);
+  if (state === prev) return; // echo ignored (won or invalid origin): no announce/audio
   selected = null;
   if (state.lastEcho) {
     announce(`Echo sent. ${state.lastEcho.revealedCount} tiles revealed, ${state.lastEcho.newPathCount} new path tiles.`);
@@ -186,10 +188,10 @@ function sendEchoFrom(origin: Vec2, dir: Vec2): void {
 
 function onTileClick(pos: Vec2): void {
   if (isGameWon(state)) return;
+  startTimer();
   cursor = { ...pos };
   if (!selected) {
     selected = pos;
-    startTimer();
     render();
     return;
   }
@@ -200,7 +202,6 @@ function onTileClick(pos: Vec2): void {
   }
   const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
   sendEchoFrom(selected, dir);
-  startTimer();
   render();
 }
 
@@ -209,6 +210,7 @@ function handleKey(e: KeyboardEvent): void {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLevel(); }
     return;
   }
+  startTimer();
   const key = e.key.toLowerCase();
   const dirMap: Record<string, Vec2> = {
     arrowup: { x: 0, y: -1 }, w: { x: 0, y: -1 },
@@ -218,7 +220,6 @@ function handleKey(e: KeyboardEvent): void {
   };
   if (dirMap[key]) {
     e.preventDefault();
-    startTimer();
     const dir = dirMap[key];
     if (selected) {
       const origin = { ...selected };
@@ -233,7 +234,6 @@ function handleKey(e: KeyboardEvent): void {
   }
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
-    startTimer();
     if (!selected) {
       selected = { ...cursor };
     } else if (selected.x === cursor.x && selected.y === cursor.y) {
@@ -268,11 +268,11 @@ board.addEventListener('touchend', (e) => {
   const dist = Math.hypot(dx, dy);
   if (dist < 24) return; // treat as tap (click handler deals with it)
   if (isGameWon(state) || !selected) return;
+  startTimer();
   const dir = Math.abs(dx) > Math.abs(dy)
     ? { x: Math.sign(dx), y: 0 }
     : { x: 0, y: Math.sign(dy) };
   sendEchoFrom(selected, dir);
-  startTimer();
   render();
 }, { passive: true });
 
