@@ -28,7 +28,7 @@ Keep src/core pure and dependency-free; expose it as an npm package with match/e
 ## Steps
 - [x] 1. Set up project: npm init -y && npm i -D typescript vite vitest && add test/build scripts; run npm test
 - [x] 2. Create src/core/types.ts and src/core/grid.ts for seeded grids and paths; run npm test
-- [ ] 3. Implement src/core/echo.ts for echo propagation and reveal rules; run npm test
+- [x] 3. Implement src/core/echo.ts for echo propagation and reveal rules; run npm test
 - [ ] 4. Implement src/core/match.ts for tile matching and win detection; run npm test
 - [ ] 5. Implement src/core/levels.ts for level generation and difficulty scaling; run npm test
 - [ ] 6. Implement src/core/game.ts as a pure state machine; run npm test
