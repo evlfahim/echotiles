@@ -1,5 +1,6 @@
 // EchoTiles UI: renders the grid and wires pointer, keyboard, and touch input.
 import { createGame, sendEcho, resetGame, progress, isGameWon, type GameState } from '../core/game';
+import { emptyBest, recordResult, formatTime, type BestRecord } from '../core/best';
 import type { Vec2 } from '../core/types';
 import { EchoAudio, prefersReducedMotion } from './audio';
 
@@ -7,6 +8,8 @@ const board = document.getElementById('board') as HTMLDivElement;
 const hudLevel = document.getElementById('hud-level') as HTMLSpanElement;
 const hudEchoes = document.getElementById('hud-echoes') as HTMLSpanElement;
 const hudStreak = document.getElementById('hud-streak') as HTMLSpanElement;
+const hudScore = document.getElementById('hud-score') as HTMLSpanElement;
+const hudTime = document.getElementById('hud-time') as HTMLSpanElement;
 const hudProgressBar = document.getElementById('hud-progress-bar') as HTMLDivElement;
 const hudProgressText = document.getElementById('hud-progress-text') as HTMLSpanElement;
 const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
@@ -36,6 +39,41 @@ let state: GameState = createGame(1);
 let selected: Vec2 | null = null;
 let cursor: Vec2 = { ...state.grid.start };
 let wasWon = false;
+let startTime = performance.now();
+let elapsedMs = 0;
+let timerId: number | null = null;
+
+const bestKey = 'echotiles-best';
+function loadBest(): BestRecord {
+  try {
+    const raw = localStorage.getItem(bestKey);
+    if (!raw) return emptyBest();
+    const parsed = JSON.parse(raw);
+    return { bestTimeMs: parsed.bestTimeMs ?? {}, bestScore: parsed.bestScore ?? {} };
+  } catch { return emptyBest(); }
+}
+let best = loadBest();
+function saveBest(): void {
+  try { localStorage.setItem(bestKey, JSON.stringify(best)); } catch { /* ignore */ }
+}
+
+function startTimer(): void {
+  stopTimer();
+  startTime = performance.now();
+  elapsedMs = 0;
+  timerId = window.setInterval(() => {
+    if (!isGameWon(state)) {
+      elapsedMs = performance.now() - startTime;
+      hudTime.textContent = formatTime(elapsedMs);
+    }
+  }, 100);
+}
+function stopTimer(): void {
+  if (timerId !== null) { clearInterval(timerId); timerId = null; }
+}
+function currentElapsed(): number {
+  return isGameWon(state) ? elapsedMs : performance.now() - startTime;
+}
 
 function shapeSvg(shape: string): string {
   switch (shape) {
@@ -88,17 +126,27 @@ function render(focusCursor = false): void {
   hudLevel.textContent = String(state.level);
   hudEchoes.textContent = String(state.echoesSent);
   hudStreak.textContent = String(state.streak);
+  hudScore.textContent = String(state.score);
+  hudTime.textContent = formatTime(currentElapsed());
   const p = progress(state);
   hudProgressBar.style.width = `${Math.round(p * 100)}%`;
   hudProgressText.textContent = `${Math.round(p * 100)}%`;
 
   const won = isGameWon(state);
-  if (won && !wasWon) audio.playWin();
+  if (won && !wasWon) {
+    audio.playWin();
+    stopTimer();
+    elapsedMs = performance.now() - startTime;
+    best = recordResult(best, state.level, elapsedMs, state.score);
+    saveBest();
+  }
   wasWon = won;
   winOverlay.hidden = !won;
   btnNext.hidden = !won;
   if (won) {
-    winStats.textContent = `Level ${state.level} cleared in ${state.echoesSent} echoes · best streak ${state.bestStreak}`;
+    const bestTime = best.bestTimeMs[state.level];
+    const bestScore = best.bestScore[state.level];
+    winStats.textContent = `Level ${state.level} cleared in ${state.echoesSent} echoes · score ${state.score} · ${formatTime(elapsedMs)} · best ${formatTime(bestTime ?? elapsedMs)} / ${bestScore ?? state.score} pts`;
   }
 
   if (focusCursor) {
@@ -127,17 +175,20 @@ function onTileClick(pos: Vec2): void {
   cursor = { ...pos };
   if (!selected) {
     selected = pos;
-    render();
+    startTimer();
+render();
     return;
   }
   if (selected.x === pos.x && selected.y === pos.y) {
     selected = null;
-    render();
+    startTimer();
+render();
     return;
   }
   const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
   sendEchoFrom(selected, dir);
-  render();
+  startTimer();
+render();
 }
 
 function handleKey(e: KeyboardEvent): void {
@@ -205,7 +256,8 @@ board.addEventListener('touchend', (e) => {
     ? { x: Math.sign(dx), y: 0 }
     : { x: 0, y: Math.sign(dy) };
   sendEchoFrom(selected, dir);
-  render();
+  startTimer();
+render();
 }, { passive: true });
 
 btnReset.addEventListener('click', () => {
@@ -213,7 +265,9 @@ btnReset.addEventListener('click', () => {
   selected = null;
   cursor = { ...state.grid.start };
   wasWon = false;
-  render();
+  startTimer();
+  startTimer();
+render();
 });
 
 function nextLevel(): void {
@@ -221,9 +275,12 @@ function nextLevel(): void {
   selected = null;
   cursor = { ...state.grid.start };
   wasWon = false;
-  render();
+  startTimer();
+  startTimer();
+render();
 }
 btnNext.addEventListener('click', nextLevel);
 btnWinNext.addEventListener('click', nextLevel);
 
+startTimer();
 render();

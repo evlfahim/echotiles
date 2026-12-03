@@ -18,6 +18,8 @@ export interface GameState {
   /** Consecutive echoes that revealed at least one new path cell */
   streak: number;
   bestStreak: number;
+  /** Cumulative score: 100 per new path cell + 25 per streak level */
+  score: number;
   status: GameStatus;
   /** Last echo result (for UI display) */
   lastEcho: { origin: Vec2; direction: Vec2; revealedCount: number; newPathCount: number } | null;
@@ -38,6 +40,7 @@ export function createGame(level: number): GameState {
     echoesSent: 0,
     streak: 0,
     bestStreak: 0,
+    score: 0,
     status: 'playing',
     lastEcho: null,
   };
@@ -65,6 +68,7 @@ export function sendEcho(state: GameState, origin: Vec2, direction: Vec2): GameS
     (r) => !state.revealed.has(key(r.x, r.y)),
   );
   const streak = newPathCells.length > 0 ? state.streak + 1 : 0;
+  const score = state.score + newPathCells.length * 100 + (streak > 0 ? streak * 25 : 0);
 
   const next: GameState = {
     ...state,
@@ -72,6 +76,7 @@ export function sendEcho(state: GameState, origin: Vec2, direction: Vec2): GameS
     echoesSent: state.echoesSent + 1,
     streak,
     bestStreak: Math.max(state.bestStreak, streak),
+    score,
     status: isWin(state.grid, revealed) ? 'won' : 'playing',
     lastEcho: {
       origin: { ...origin },

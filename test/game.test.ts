@@ -85,3 +85,13 @@ describe('game state machine', () => {
     }
   });
 });
+
+describe('score', () => {
+  it('increases score when path cells are revealed', async () => {
+    const { createGame, sendEcho } = await import('../src/core/game');
+    const s = createGame(1);
+    const s2 = sendEcho(s, s.grid.start, { x: 1, y: 0 });
+    expect(s2.score).toBeGreaterThan(0);
+    expect(s2.score).toBeGreaterThan(s.score);
+  });
+});
