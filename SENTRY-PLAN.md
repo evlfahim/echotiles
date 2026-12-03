@@ -33,7 +33,7 @@ Keep src/core pure and dependency-free; expose it as an npm package with match/e
 - [x] 5. Implement src/core/levels.ts for level generation and difficulty scaling; run npm test
 - [x] 6. Implement src/core/game.ts as a pure state machine; run npm test
 - [x] 7. Add src/ui/main.ts and index.html to render the grid; run npm run build
-- [ ] 8. Add WebAudio echo playback with mute and reduced-motion support; run npm run build
+- [x] 8. Add WebAudio echo playback with mute and reduced-motion support; run npm run build
 - [ ] 9. Add keyboard, pointer, and touch input handling; run npm run build
 - [ ] 10. Add score, streaks, and localStorage best times; run npm test
 - [ ] 11. Add responsive layout, contrast, and accessibility checks; run npm run build

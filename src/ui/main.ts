@@ -2,6 +2,7 @@
 import { createGame, sendEcho, resetGame, progress, isGameWon, type GameState } from '../core/game';
 import { tileAt } from '../core/grid';
 import type { Vec2 } from '../core/types';
+import { EchoAudio, prefersReducedMotion } from './audio';
 
 const board = document.getElementById('board') as HTMLDivElement;
 const hudLevel = document.getElementById('hud-level') as HTMLSpanElement;
@@ -14,9 +15,27 @@ const btnNext = document.getElementById('btn-next') as HTMLButtonElement;
 const winOverlay = document.getElementById('win-overlay') as HTMLDivElement;
 const winStats = document.getElementById('win-stats') as HTMLParagraphElement;
 const btnWinNext = document.getElementById('btn-win-next') as HTMLButtonElement;
+const btnMute = document.getElementById('btn-mute') as HTMLButtonElement;
+
+const audio = new EchoAudio();
+const mutedKey = 'echotiles-muted';
+audio.muted = localStorage.getItem(mutedKey) === '1';
+
+function syncMuteButton(): void {
+  btnMute.textContent = audio.muted ? 'Sound: off' : 'Sound: on';
+  btnMute.setAttribute('aria-pressed', String(audio.muted));
+}
+syncMuteButton();
+
+btnMute.addEventListener('click', () => {
+  audio.setMuted(!audio.muted);
+  localStorage.setItem(mutedKey, audio.muted ? '1' : '0');
+  syncMuteButton();
+});
 
 let state: GameState = createGame(1);
 let selected: Vec2 | null = null;
+let wasWon = false;
 
 function shapeSvg(shape: string): string {
   switch (shape) {
@@ -66,6 +85,8 @@ function render(): void {
   hudProgressText.textContent = `${Math.round(p * 100)}%`;
 
   const won = isGameWon(state);
+  if (won && !wasWon) audio.playWin();
+  wasWon = won;
   winOverlay.hidden = !won;
   btnNext.hidden = !won;
   if (won) {
@@ -86,20 +107,31 @@ function onTileClick(pos: Vec2): void {
     return;
   }
   const dir = { x: pos.x - selected.x, y: pos.y - selected.y };
+  const originTile = state.grid.tiles[selected.y][selected.x];
   state = sendEcho(state, selected, dir);
   selected = null;
+  if (state.lastEcho) {
+    audio.playEcho({
+      pitch: originTile ? originTile.pitch : 440,
+      revealedCount: state.lastEcho.revealedCount,
+      newPathCount: state.lastEcho.newPathCount,
+      reducedMotion: prefersReducedMotion(),
+    });
+  }
   render();
 }
 
 btnReset.addEventListener('click', () => {
   state = resetGame(state);
   selected = null;
+  wasWon = false;
   render();
 });
 
 function nextLevel(): void {
   state = createGame(state.level + 1);
   selected = null;
+  wasWon = false;
   render();
 }
 btnNext.addEventListener('click', nextLevel);

@@ -136,3 +136,5 @@ button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   h1 { font-size: 1.5rem; }
   .hud-item { min-width: 3.5rem; padding: 0.3rem 0.5rem; }
 }
+
+#btn-mute { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
