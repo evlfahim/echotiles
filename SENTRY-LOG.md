@@ -1,0 +1,1 @@
+- 2026-12-03 23:46 Step 1 done: Project scaffolded: package.json with type:module, test/build/dev scripts; installed typescript, vite, vitest; added tsconfig.json; smoke test passes via npm test.
